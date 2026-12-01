@@ -224,7 +224,9 @@ radeon-cloud-mcp/
 - **Phase 2 只读实测通过**（2026-12-01，用户授权 rcc 登录后）：`cli_health` doctor 全绿（service HTTP 200、token valid、instance_create/status/logs/delete 能力齐备，API v1 契约）；`credits_status` credits=4、无当前实例；`catalog_list` 资源池 `one-click`、规格 `resource-16c55g1u`（1GPU·16C·55G）、Base 镜像 ROCm 7.2.4/Python 3.12/PyTorch 2.10.0；账户 `ssh_configured=false`（需先 add-key）。
 - **打包与托管路径验证**：`python -m build` 产出 wheel+sdist；`uvx --from <wheel> radeon-cloud-mcp` 隔离环境启动、MCP initialize 握手通过；uvx 环境内 `rcc --version`=1.1.1（托管依赖链成立）。
 - **用户决策（2026-12-01）**：暂不创建测试实例（保留 4 credits）；创建→exec→训练→传输→销毁全链路留待用户日后自行验证（单测已覆盖，scripts/smoke_instance.py 提供只读检查）。
-- 待验证：RCC_TOKEN 跨设备（托管容器）有效性；实例全链路真实输出（社区文章草稿中留「待补」位）。
+- **ModelScope 托管全链路验证通过（2026-12-01）**：服务 [KamisatoAyaka/AMD-Radeon-MCP](https://modelscope.cn/mcp/servers/KamisatoAyaka/AMD-Radeon-MCP)（Hosted）；PyPI 0.1.0→0.1.1；托管冒烟（scripts/smoke_hosted.py，原始 JSON-RPC，protocolVersion 2025-06-18）：initialize/20 工具/list_models 15 模型/chat 真实推理/cli_health（rcc 1.1.1 于 FC 容器 Python 3.13.3，doctor exit 0）/credits_status（真实账户返回）全部通过。**RCC_TOKEN 跨设备（托管容器）有效性确认**。
+- 托管踩坑（已写入部署指南）：① GitHub 快速创建要求 README 含 mcpServers 配置块；② 平台部署缓存包版本，发新版需钉住 args 版本并删除旧部署实例重连（仅重置服务沿用配置快照）；③ 0.1.0 在 FC 容器找不到 rcc 二进制（PATH 无依赖脚本），0.1.1 增加 `python -c amd_oneclick_sdk.cli:main` 回退修复；④ 魔搭网关走旧协议握手，mcp 2.x SDK 默认新信封被拒，客户端须用 2025-06-18。
+- 待验证：实例全链路真实输出（用户暂缓）；SSH_PRIVATE_KEY 托管注入（未测）。
 
 ### 2.10 风险与对策
 

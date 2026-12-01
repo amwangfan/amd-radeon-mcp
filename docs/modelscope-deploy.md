@@ -89,3 +89,7 @@
 | `HTTP 429` | 限流/每日配额；服务已自动按 Retry-After 退避，持续失败用 `usage` 查剩余 |
 | `400 Requested model ... not supported` | 目录变动；`list_models(refresh=true)` 重新解析 |
 | 创建后一直 not ready | `instance_logs` 看调度事件；大镜像/模型下载需数分钟 |
+| GitHub 快速创建"解析失败" | README.md 根目录必须含 ```json {"mcpServers": {...}}``` 服务配置块 |
+| 发新版后托管仍是旧代码 | 平台部署会缓存包版本：在服务配置把 args 钉住版本（如 `radeon-cloud-mcp==0.1.1`），**删除旧部署实例**（我的MCP部署服务页）后重新连接；仅"重置服务"可能沿用创建时的配置快照 |
+| 托管端 `未找到 rcc CLI`（≤0.1.0） | 升级到 ≥0.1.1：rcc 解析增加 `python -c amd_oneclick_sdk.cli:main` 回退，不依赖 PATH |
+| mcp 2.x SDK 客户端连托管报协议错误 | 魔搭网关走旧协议握手；客户端用 protocolVersion 2025-06-18（参考 scripts/smoke_hosted.py） |

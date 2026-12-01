@@ -1,10 +1,11 @@
-"""Raw JSON-RPC smoke for the ModelScope-hosted MCP endpoint (streamable HTTP).
+"""Raw JSON-RPC smoke for a ModelScope-hosted MCP endpoint (streamable HTTP).
 
 Uses protocolVersion 2025-06-18 (the era the ModelScope gateway serves),
 like mainstream MCP clients. mcp 2.x SDK Client defaults to a newer envelope
 the gateway does not accept, so this script speaks raw HTTP.
 
-Usage: .venv/bin/python scripts/smoke_hosted.py [url_file]
+Usage: .venv/bin/python scripts/smoke_hosted.py <url_file>
+url_file: a file containing the hosted endpoint URL (treat as secret, chmod 600).
 """
 
 from __future__ import annotations
@@ -15,8 +16,6 @@ import sys
 from pathlib import Path
 
 import httpx
-
-DEFAULT_URL_FILE = "/home/wangfan/DSH-workspace/tmp/browser/hosted-url.txt"
 
 
 def parse_body(resp: httpx.Response) -> dict:
@@ -30,8 +29,10 @@ def parse_body(resp: httpx.Response) -> dict:
 
 
 async def main() -> int:
-    url_file = sys.argv[1] if len(sys.argv) > 1 else DEFAULT_URL_FILE
-    url = Path(url_file).read_text().strip().strip('"').strip()
+    if len(sys.argv) < 2:
+        print("usage: smoke_hosted.py <url_file>")
+        return 2
+    url = Path(sys.argv[1]).read_text().strip().strip('"').strip()
     print("endpoint:", url[:45] + "..." + url[-8:])
 
     failures = 0

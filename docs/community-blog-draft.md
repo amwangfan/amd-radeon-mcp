@@ -135,7 +135,7 @@ MCP 工具组合出的典型训练流水线（Agent 可自主编排）：
 - SSH 用纯 Python asyncssh，容器无需 openssh；私钥经 env 注入写 600 临时文件；**公钥要先于实例创建上传**，建议固定一对密钥。
 - 每用户隔离环境各注入各的 key，配额/积分各算各的。
 
-我已本地验证 uvx 从 wheel 隔离环境拉起：依赖解析、MCP 握手、rcc 1.1.1 可用全部通过。
+我已本地验证 uvx 从 wheel 隔离环境拉起：依赖解析、MCP 握手、rcc 1.1.1 可用全部通过。托管端实测也跑通了：魔搭部署后通过专属 URL 调用 list_models（15 模型）、chat 真实推理、cli_health（rcc 在函数计算容器内正常）、credits_status（RCC_TOKEN 跨设备有效）全部成功。踩坑两枚：README 必须含 mcpServers 配置块否则解析失败；平台会缓存包版本，发新版要钉住版本号并删除旧部署实例重连。
 
 ## 六、积分路线（亲测流程）
 
