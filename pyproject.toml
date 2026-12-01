@@ -1,0 +1,33 @@
+[build-system]
+requires = ["hatchling"]
+build-backend = "hatchling.build"
+
+[project]
+name = "radeon-cloud-mcp"
+version = "0.1.0"
+description = "MCP server for AMD Radeon Cloud: Token Factory inference (chat/OCR/TTS/decision) + GPU instance management via rcc CLI"
+readme = "README.md"
+requires-python = ">=3.10"
+license = { text = "Apache-2.0" }
+authors = [{ name = "wangfan" }]
+keywords = ["mcp", "amd", "radeon", "rocm", "modelscope", "gpu"]
+dependencies = [
+    "mcp>=2.3,<3",
+    "httpx>=0.27",
+    "amd-oneclick-sdk>=1.1.1",
+    "asyncssh>=2.14",
+]
+
+[project.optional-dependencies]
+dev = ["pytest>=8", "pytest-asyncio>=0.23"]
+
+[project.scripts]
+radeon-cloud-mcp = "radeon_cloud_mcp.server:main"
+
+[tool.hatch.build.targets.wheel]
+packages = ["src/radeon_cloud_mcp"]
+
+[tool.pytest.ini_options]
+asyncio_mode = "auto"
+asyncio_default_fixture_loop_scope = "function"
+testpaths = ["tests"]

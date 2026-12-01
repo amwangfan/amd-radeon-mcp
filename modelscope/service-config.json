@@ -1,0 +1,14 @@
+{
+  "mcpServers": {
+    "radeon": {
+      "command": "uvx",
+      "args": ["radeon-cloud-mcp"],
+      "env": {
+        "RADEON_API_KEY": "rc-...",
+        "RCC_TOKEN": "rcc_...",
+        "RCC_URL": "https://developer.amd.com.cn/radeon",
+        "SSH_PRIVATE_KEY": ""
+      }
+    }
+  }
+}
