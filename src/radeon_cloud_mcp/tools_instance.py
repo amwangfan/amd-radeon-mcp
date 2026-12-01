@@ -41,18 +41,27 @@ def _cap(text: str | None) -> str | None:
     return text
 
 
-def _rcc_binary() -> str:
+def _rcc_command() -> list[str]:
+    """Resolve how to invoke rcc: PATH binary, venv sibling, or direct Python
+    entry (hosted containers may not expose dependency scripts on PATH)."""
     found = shutil.which("rcc")
     if found:
-        return found
+        return [found]
     candidate = Path(sys.executable).with_name("rcc")
     if candidate.exists():
-        return str(candidate)
-    raise setup_error(
-        "实例管理工具不可用（未找到 rcc CLI）",
-        "RCC_TOKEN",
-        "安装：pip install amd-oneclick-sdk；本地登录：rcc auth login（无浏览器机器用 --no-browser）。",
-    )
+        return [str(candidate)]
+    try:
+        import amd_oneclick_sdk  # noqa: F401
+        return [
+            sys.executable, "-c",
+            "import sys; from amd_oneclick_sdk.cli import main; sys.argv[0]='rcc'; sys.exit(main())",
+        ]
+    except ImportError:
+        raise setup_error(
+            "实例管理工具不可用（未找到 rcc CLI）",
+            "RCC_TOKEN",
+            "安装：pip install amd-oneclick-sdk；本地登录：rcc auth login（无浏览器机器用 --no-browser）。",
+        )
 
 
 def _console_url(base_url: str) -> str:
@@ -70,8 +79,7 @@ class InstanceTools:
     # -- rcc subprocess -------------------------------------------------------
 
     async def _rcc(self, args: list[str], *, timeout: float = 120.0, json_output: bool = True) -> dict:
-        binary = _rcc_binary()
-        cmd = [binary, *(["--output", "json"] if json_output else []), *args]
+        cmd = [*_rcc_command(), *(["--output", "json"] if json_output else []), *args]
         env = os.environ.copy()
         if self.config.rcc_token:
             env["RCC_TOKEN"] = self.config.rcc_token
@@ -240,7 +248,11 @@ class InstanceTools:
                 report[name] = await self._rcc(args, timeout=60, json_output=as_json)
             except RadeonError as exc:
                 report[name] = {"error": str(exc)}
-        report["rcc_binary"] = shutil.which("rcc") or str(Path(sys.executable).with_name("rcc"))
+        try:
+            report["rcc_command"] = _rcc_command()
+        except RadeonError as exc:
+            report["rcc_command"] = str(exc)
+        report["python_executable"] = sys.executable
         report["rcc_token_configured"] = bool(self.config.rcc_token)
         return report
 

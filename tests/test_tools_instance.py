@@ -243,6 +243,31 @@ def test_console_url_derivation():
     assert _console_url("https://x/no-api") == "https://developer.amd.com.cn/radeon"
 
 
+def test_rcc_command_python_fallback(monkeypatch):
+    monkeypatch.setattr(ti.shutil, "which", lambda name: None)
+    monkeypatch.setattr(ti.Path, "exists", lambda self: False)
+    cmd = ti._rcc_command()
+    assert cmd[0] == ti.sys.executable and cmd[1] == "-c"
+    assert "amd_oneclick_sdk.cli" in cmd[2]
+
+
+def test_rcc_command_missing_sdk(monkeypatch):
+    import builtins
+    monkeypatch.setattr(ti.shutil, "which", lambda name: None)
+    monkeypatch.setattr(ti.Path, "exists", lambda self: False)
+    real_import = builtins.__import__
+
+    def fake_import(name, *a, **k):
+        if name == "amd_oneclick_sdk":
+            raise ImportError("no sdk")
+        return real_import(name, *a, **k)
+
+    monkeypatch.setattr(builtins, "__import__", fake_import)
+    with pytest.raises(RadeonError) as ei:
+        ti._rcc_command()
+    assert ei.value.code == "not_configured"
+
+
 async def test_cli_health_collects_errors(tools, monkeypatch):
     async def fake(args, *, timeout=120.0, json_output=True):
         if args == ["doctor"]:
