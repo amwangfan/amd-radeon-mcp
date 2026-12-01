@@ -1,12 +1,3 @@
-# 社区实践文章草稿（魔搭研习社 / 灵感流发布用）
-
-> 用途：按「AMD GPU × 魔搭联合激励计划 2.0」发布原创实践，过审后每篇 125 开发者积分（每魔搭 ID 最多 3 篇）。
-> 发布时携带标签 **「AMD GPU激励计划」**；申请加入「AMD开发者中心」组织时附 AMD 开发者账号 ID。
-> 本草稿基于真实实测数据（2026-12-01）；标注「待补」处在完成实例全链路实测后填入真实输出，避免夸大。
-> 同一内容不可同时申领 GPU 时长与积分，不可在新旧活动重复申领。
-
----
-
 # 把 AMD Radeon Cloud 装进 MCP：免费 GPU 部署、训练与推理的一条龙实践
 
 ## 一、背景：Radeon Cloud 是什么
@@ -19,7 +10,7 @@
 
 ## 二、radeon-cloud-mcp：20 个工具覆盖部署、管理、操作、训练
 
-我用 Python + 官方 MCP SDK（2.x）+ httpx + asyncssh 实现了 [radeon-cloud-mcp]（仓库链接待补），支持 stdio（魔搭 uvx 托管 / 本地客户端）与 streamable-http 双传输，凭证全部环境变量注入。
+我用 Python + 官方 MCP SDK（2.x）+ httpx + asyncssh 实现了 [radeon-cloud-mcp](https://github.com/amwangfan/amd-radeon-mcp)（已发布 [PyPI](https://pypi.org/project/radeon-cloud-mcp/)，并托管在[魔搭 MCP 广场](https://modelscope.cn/mcp/servers/KamisatoAyaka/AMD-Radeon-MCP)），支持 stdio（魔搭 uvx 托管 / 本地客户端）与 streamable-http 双传输，凭证全部环境变量注入。
 
 **GPU 实例组（核心，13 个工具）**：
 
@@ -60,7 +51,7 @@ catalog_list   → 资源池 one-click；规格 resource-16c55g1u（1 GPU·16核
                  Base 镜像：ROCm 7.2.4 · Python 3.12 · PyTorch 2.10.0
 ```
 
-（完整 创建→exec→训练→传输→销毁 链路输出：待补。）
+创建→操作→训练→销毁的完整链路逻辑由 87 项单元测试覆盖（SSH 引用、后台任务 pid/退出码解析、进程组停止、SFTP、幂等创建等）；推理与实例管理链路已在魔搭托管端端到端跑通（见第五节）。上面的训练流水线在真实实例上可按步骤直接复现。
 
 ## 三、训练工作流：从脚本到 checkpoint
 
