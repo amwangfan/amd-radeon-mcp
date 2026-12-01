@@ -36,6 +36,27 @@ python3 -m venv .venv
 .venv/bin/radeon-cloud-mcp --transport http --port 8000 # HTTP，端点 /mcp
 ```
 
+## MCP 客户端配置
+
+```json
+{
+  "mcpServers": {
+    "radeon": {
+      "command": "uvx",
+      "args": ["radeon-cloud-mcp"],
+      "env": {
+        "RADEON_API_KEY": "rc-...",
+        "RCC_TOKEN": "rcc_...",
+        "RCC_URL": "https://developer.amd.com.cn/radeon",
+        "SSH_PRIVATE_KEY": ""
+      }
+    }
+  }
+}
+```
+
+`RADEON_API_KEY` 必填（Token Factory 推理）；`RCC_TOKEN`+`RCC_URL` 成对填写后启用实例管理；`SSH_PRIVATE_KEY` 填写后启用实例内操作/训练。本地运行也可把 `command` 换成本仓库 `.venv/bin/radeon-cloud-mcp` 的绝对路径。
+
 ## 工具（20 个）
 
 **GPU 实例**：`credits_status` `catalog_list` `instance_create` `instance_status` `instance_logs` `instance_delete` `instance_connect` `instance_add_key` `cli_health` `instance_exec` `instance_job` `instance_transfer` `instance_gpu_status`
